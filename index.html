@@ -67,7 +67,7 @@
 
 <script>
 // Endereço do App da Web do Google Apps Script (termina em /exec). A chave NÃO fica aqui.
-const APP_URL = 'https://script.google.com/macros/s/AKfycbx01gj_Sz80xnL0-gUAuHpbxRRpzmwxLiGRDBdmkHYYx58HBi0HYUQoxtqOtjhqFA9r/exec';
+const APP_URL = 'https://script.google.com/macros/s/AKfycbxgssdOA7yjplmJLCrwXkGqTUsAFsjcVaqY-hc0SKldNtk4NQL0tCpKN3q1CLabZ6ez/exec';
 const LS = 'minhasContas.chave';
 
 const $ = id => document.getElementById(id);
@@ -111,7 +111,7 @@ function abrirApp(){
   mostrar('carregando');
   const f = $('app');
   f.onload = () => { $('carregando').hidden = true; f.hidden = false; };
-  f.src = APP_URL + '?app=gastos&k=' + encodeURIComponent(chave);
+  f.src = APP_URL + '?k=' + encodeURIComponent(chave);
 }
 
 if (!chave) {

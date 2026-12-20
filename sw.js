@@ -1,6 +1,6 @@
 // Service worker mínimo: guarda a "casca" do app (página, ícones) para abrir rápido.
 // Os dados da coleção sempre vêm do Google (não ficam em cache).
-const CACHE = 'minhas-contas-v1';
+const CACHE = 'minhas-contas-v2';
 const CASCA = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
