@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minhas Contas</title>
+<meta name="theme-color" content="#5B12A8">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minhas Contas">
+<style>
+  html,body{margin:0;height:100%;background:#5B12A8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F6F3FA}
+  .tela{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        color:#fff;text-align:center;padding:32px;box-sizing:border-box;
+        background:linear-gradient(160deg,#7A1FD1,#4B0F8F)}
+  .tela img{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .tela h1{font-size:26px;margin:20px 0 6px}
+  .tela p{color:#C9B8F5;max-width:320px;line-height:1.45;margin:6px 0}
+  .roda{width:38px;height:38px;border:4px solid rgba(255,255,255,.2);border-top-color:#E9C46A;border-radius:50%;
+        animation:g .8s linear infinite;margin-top:22px}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .btn{margin-top:18px;background:#E9C46A;color:#5B12A8;border:0;border-radius:14px;padding:13px 20px;
+       font-size:15px;font-weight:800;text-decoration:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- carregando -->
+<div class="tela" id="carregando">
+  <img src="icons/icon-192.png" alt="">
+  <h1>Minhas Contas</h1>
+  <p>Abrindo suas contas…</p>
+  <div class="roda"></div>
+</div>
+
+<!-- sem chave -->
+<div class="tela" id="semChave" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <h1>Acesso restrito</h1>
+  <p>Cole aqui a chave de acesso (ou o link completo) que você recebeu. O app guarda neste celular.</p>
+  <input id="campoChave" placeholder="Chave de acesso" autocomplete="off" autocapitalize="off" spellcheck="false"
+         style="margin-top:16px;width:100%;max-width:300px;box-sizing:border-box;border:0;border-radius:12px;padding:14px;font-size:16px;text-align:center">
+  <button class="btn" id="btnEntrar">Entrar</button>
+  <p id="erroChave" style="color:#FFB4B4;font-size:13px" hidden>Chave inválida, confira e tente de novo.</p>
+</div>
+
+<!-- instalar (aparece no navegador, antes de instalar) -->
+<div class="tela" id="instalar" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <h1>Minhas Contas da Karlla</h1>
+  <p>Acesso liberado neste celular 💜</p>
+  <p>Instale o app para abrir direto da tela inicial.</p>
+  <button class="btn" id="btnInstalar" hidden>Instalar o app</button>
+  <p id="dicaInstalar" style="font-size:13px;margin-top:14px">No Chrome: toque em <b>⋮</b> → <b>Instalar app</b><br>
+     No iPhone (Safari): <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b></p>
+  <a class="btn" href="./" id="abrirAgora" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35)">Abrir agora</a>
+</div>
+
+<iframe id="app" title="Minhas Contas" hidden
+        allow="camera; clipboard-write"
+        referrerpolicy="no-referrer"></iframe>
+
+<script>
+// Endereço do App da Web do Google Apps Script (termina em /exec). A chave NÃO fica aqui.
+const APP_URL = 'https://script.google.com/macros/s/AKfycbx01gj_Sz80xnL0-gUAuHpbxRRpzmwxLiGRDBdmkHYYx58HBi0HYUQoxtqOtjhqFA9r/exec';
+const LS = 'minhasContas.chave';
+
+const $ = id => document.getElementById(id);
+const mostrar = id => ['carregando','semChave','instalar'].forEach(t => $(t).hidden = t !== id);
+
+// 1) primeira vez: chave chega no link (#k=... ou ?k=...) e fica guardada só neste aparelho
+const params = new URLSearchParams(location.hash.slice(1) || location.search);
+const novaChave = params.get('k');
+if (novaChave) {
+  localStorage.setItem(LS, novaChave);
+  document.cookie = LS + '=' + encodeURIComponent(novaChave) + ';max-age=31536000;path=/;SameSite=Lax;Secure';
+}
+const doCookie = (document.cookie.match(new RegExp(LS.replace('.', '\\.') + '=([^;]+)')) || [])[1];
+let chave = localStorage.getItem(LS) || (doCookie && decodeURIComponent(doCookie));
+if (chave && !localStorage.getItem(LS)) localStorage.setItem(LS, chave);
+
+// sem chave guardada: deixa colar a chave (ou o link inteiro) na própria tela
+$('btnEntrar').onclick = () => {
+  let v = $('campoChave').value.trim();
+  const m = v.match(/[?#&]k=([A-Za-z0-9]+)/); if (m) v = m[1];
+  if (!/^[A-Za-z0-9]{12,}$/.test(v)) { $('erroChave').hidden = false; return; }
+  localStorage.setItem(LS, v);
+  document.cookie = LS + '=' + encodeURIComponent(v) + ';max-age=31536000;path=/;SameSite=Lax;Secure';
+  chave = v; abrirApp();
+};
+const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+
+let promptInstalar = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); promptInstalar = e;
+  $('btnInstalar').hidden = false; $('dicaInstalar').hidden = true;
+});
+$('btnInstalar').onclick = async () => {
+  if (!promptInstalar) return;
+  promptInstalar.prompt();
+  await promptInstalar.userChoice;
+  promptInstalar = null; $('btnInstalar').hidden = true;
+};
+
+function abrirApp(){
+  mostrar('carregando');
+  const f = $('app');
+  f.onload = () => { $('carregando').hidden = true; f.hidden = false; };
+  f.src = APP_URL + '?app=gastos&k=' + encodeURIComponent(chave);
+}
+
+if (!chave) {
+  mostrar('semChave');
+} else if (novaChave && !instalado) {
+  mostrar('instalar');            // acabou de liberar o acesso: oferece instalar
+  $('abrirAgora').onclick = e => { e.preventDefault(); abrirApp(); };
+} else {
+  abrirApp();
+}
+
+addEventListener('hashchange', () => { if (location.hash.includes('k=')) location.reload(); });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
